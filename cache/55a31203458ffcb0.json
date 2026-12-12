@@ -1,0 +1,20 @@
+{
+ "model": "mistral:7b",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate a short scenario from English into facts in Prover9 syntax.\n\nUse only these predicates, with this order of arguments:\nmayaccess(x,r): person x is allowed to access record r\nabout(r,p): record r is about person p\nhealth(r): r is a health record\ncontact(r): r is a record of contact details\nresearch(r): r is a research file\npseudonymised(r): record r is pseudonymised\ndoctor(x): x is a doctor\ntreats(x,p): x is treating person p\nemergency(p): person p is in a medical emergency\nparent(x,p): x is a parent of p\nunder16(p): person p is under 16 years old\nmarketing(x): x is a marketing employee\nconsented(p): person p has consented to marketing\nwithdrawn(p): person p has withdrawn the consent to marketing\nresearcher(x): x is a researcher\napproved(x): the research project of x has ethics approval\nexplicitconsent(p): person p has given explicit consent to research use\n\n- Names of people are constants in lower case (Alice -> alice). Records keep their identifier (rec01).\n- Write one fact per line.\n- A negative fact starts with \"-\".\n- State what the scenario says about the people and the record, including what is not the case. Do not invent anything.\n- Do not write rules, and do not say whether access is allowed.\n\nExample from another domain (a library):\nScenario: Omar is a member. He is not a student. The book (b7) is written by Lea.\nmember(omar)\n-student(omar)\nbook(b7)\nauthor(lea,b7)\n\nAnswer with the facts only. No explanation.\n"
+  },
+  {
+   "role": "user",
+   "content": "Scenario: Lea is a marketing employee. To target an advert, she wants to access Marc's health record (rec07). Lea is not a doctor and is not Marc's parent."
+  }
+ ],
+ "options": {
+  "temperature": 0.0,
+  "seed": 1,
+  "num_predict": 600
+ },
+ "answer": " marketing(lea)\ncontact(rec07)\n-doctor(lea)\n-parent(lea, marc)\n-health(rec07)\n-emergency(marc)\n-under16(marc)\n-research(rec07)\n-pseudonymised(rec07)\n-researcher(lea)\n-approved(lea)\n-explicitconsent(marc)\n-withdrawn(marc)",
+ "seconds": 3.101
+}

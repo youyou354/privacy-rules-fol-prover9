@@ -1,0 +1,20 @@
+{
+ "model": "mistral-nemo:12b",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You translate one rule of a data-access policy from English into one first-order formula in Prover9 syntax.\n\nSyntax: all x (...), exists x (...), & (and), | (or), -> (implies), <-> (if and only if), - (not), = and != (equality).\nEvery variable must be introduced by \"all\" or \"exists\".\n\nUse only these predicates, with this order of arguments:\nmayaccess(x,r): person x is allowed to access record r\nabout(r,p): record r is about person p\nhealth(r): r is a health record\ncontact(r): r is a record of contact details\nresearch(r): r is a research file\npseudonymised(r): record r is pseudonymised\ndoctor(x): x is a doctor\ntreats(x,p): x is treating person p\nemergency(p): person p is in a medical emergency\nparent(x,p): x is a parent of p\nunder16(p): person p is under 16 years old\nmarketing(x): x is a marketing employee\nconsented(p): person p has consented to marketing\nwithdrawn(p): person p has withdrawn the consent to marketing\nresearcher(x): x is a researcher\napproved(x): the research project of x has ethics approval\nexplicitconsent(p): person p has given explicit consent to research use\n\nExamples from another domain (a library):\nRule: A member may borrow any book that is available.\nall x all b (member(x) & book(b) & available(b) -> mayborrow(x,b))\nRule: A person who is not a member has no locker.\nall x (-member(x) -> -(exists l (haslocker(x,l))))\n\nAnswer with the formula only, on one line. No explanation.\n"
+  },
+  {
+   "role": "user",
+   "content": "Rule: A marketing employee may access another person's contact details only if that person has consented to marketing."
+  }
+ ],
+ "options": {
+  "temperature": 0.0,
+  "seed": 1,
+  "num_predict": 600
+ },
+ "answer": "all x (marketing(x) & contact(r) & about(r,y) -> (consented(y) | withdrawn(y)))",
+ "seconds": 0.929
+}
