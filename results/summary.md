@@ -28,7 +28,7 @@
 | qwen2.5:7b | rules | 5 | 5 | 1 | 1 |
 | qwen2.5:7b | full | 5 | 6 | 3 | 1 |
 
-## Rule translations compared with the hand-written rules (checked by Prover9)
+## Rule translations compared with the reference rules (checked by Prover9)
 
 | rule | construct | qwen2.5:1.5b | ministral-3:3b | qwen2.5:7b |
 |---|---|---|---|---|
@@ -46,7 +46,7 @@
 | rule translation measure (of 10 rules) | qwen2.5:1.5b | ministral-3:3b | qwen2.5:7b |
 |---|---|---|---|
 | readable by Prover9 | 3 | 8 | 9 |
-| logically equivalent to the hand-written rule | 0 | 2 | 0 |
+| logically equivalent to the reference rule | 0 | 2 | 0 |
 | readable only after Prover9's error message was sent back | 0 | 1 | 2 |
 | unquantified variable that Prover9 reads as a constant | 1 | 2 | 3 |
 | predicate invented outside the given list | 4 | 0 | 1 |
@@ -55,7 +55,7 @@
 
 | measure | qwen2.5:1.5b | ministral-3:3b | qwen2.5:7b |
 |---|---|---|---|
-| scenarios with exactly the hand-written facts | 0 | 5 | 4 |
+| scenarios with exactly the reference facts | 0 | 5 | 4 |
 | facts missing | 57 | 14 | 34 |
 | facts added | 26 | 58 | 4 |
 | of the missing: opposite sign given | 7 | 10 | 2 |
@@ -65,7 +65,7 @@
 
 ## Right decision although the translation is flawed
 
-A scenario counts as flawed if its facts differ from the hand-written ones, or if one of the rules listed for it in `scenarios.json` is not equivalent to the hand-written rule.
+A scenario counts as flawed if its facts differ from the reference ones, or if one of the rules listed for it in `scenarios.json` is not equivalent to the reference rule.
 
 | model | correct (full) | of which flawed | which |
 |---|---|---|---|
@@ -119,7 +119,7 @@ A scenario counts as flawed if its facts differ from the hand-written ones, or i
 **R1** Every person may access any record about themselves.
 
 ```
-hand-written  all x all r (about(r,x) -> mayaccess(x,r))
+reference      all x all r (about(r,x) -> mayaccess(x,r))
 qwen2.5:1.5b   [unreadable] all x (mayaccess(x, about(x, x)))
 ministral-3:3b [equivalent] all x all r (about(r,x) -> mayaccess(x,r))
 qwen2.5:7b     [weaker] all x all r (person(x) & about(r,x) -> mayaccess(x,r))
@@ -128,7 +128,7 @@ qwen2.5:7b     [weaker] all x all r (person(x) & about(r,x) -> mayaccess(x,r))
 **R2** A doctor may access the health record of a person they treat.
 
 ```
-hand-written  all x all r all p (doctor(x) & treats(x,p) & health(r) & about(r,p) -> mayaccess(x,r))
+reference      all x all r all p (doctor(x) & treats(x,p) & health(r) & about(r,p) -> mayaccess(x,r))
 qwen2.5:1.5b   [unreadable] all x (doctor(x) -> exists y (treats(x,y) -> mayaccess(health(y), y)))
 ministral-3:3b [equivalent] all x all r (doctor(x) & exists p (treats(x,p) & about(r,p) & health(r)) -> mayaccess(x,r))
 qwen2.5:7b     [weaker] all x all r (doctor(x) & treats(x,p) & health(r) & about(r,p) -> mayaccess(x,r))
@@ -137,7 +137,7 @@ qwen2.5:7b     [weaker] all x all r (doctor(x) & treats(x,p) & health(r) & about
 **R3** When a person is in a medical emergency, any doctor may access that person's health record.
 
 ```
-hand-written  all x all r all p (doctor(x) & emergency(p) & health(r) & about(r,p) -> mayaccess(x,r))
+reference      all x all r all p (doctor(x) & emergency(p) & health(r) & about(r,p) -> mayaccess(x,r))
 qwen2.5:1.5b   [unreadable] all x (emergency(x) -> (exists y (doctor(y) -> mayaccess(y, health(x)))))
 ministral-3:3b [weaker] all x all r (emergency(x) & doctor(x) & about(r, x) & health(r) -> mayaccess(x, r))
 qwen2.5:7b     [unreadable] all x all r (emergency(x) -> doctor(r) -> mayaccess(r,x))
@@ -146,7 +146,7 @@ qwen2.5:7b     [unreadable] all x all r (emergency(x) -> doctor(r) -> mayaccess(
 **R4** A parent may access the health record of their child if the child is under 16.
 
 ```
-hand-written  all x all r all p (parent(x,p) & under16(p) & health(r) & about(r,p) -> mayaccess(x,r))
+reference      all x all r all p (parent(x,p) & under16(p) & health(r) & about(r,p) -> mayaccess(x,r))
 qwen2.5:1.5b   [different] all x (parent(x,c) & under16(c) & child(x,c) & health(r) -> mayaccess(x,r))
 ministral-3:3b [weaker] all x all r (parent(x,p) & under16(p) & about(r,p) & health(r) -> mayaccess(x,r))
 qwen2.5:7b     [different] all x all p (parent(x,p) & under16(p) -> mayaccess(x, r) & health(r) & about(r,p))
@@ -155,7 +155,7 @@ qwen2.5:7b     [different] all x all p (parent(x,p) & under16(p) -> mayaccess(x,
 **R5** No one may access a person's health record, except: that person; a doctor, if the doctor treats that person or that person is in a medical emergency; or a parent of that person, if that person is under 16.
 
 ```
-hand-written  all x all r all p (health(r) & about(r,p) & mayaccess(x,r) -> x = p | (doctor(x) & (treats(x,p) | emergency(p))) | (parent(x,p) & under16(p)))
+reference      all x all r all p (health(r) & about(r,p) & mayaccess(x,r) -> x = p | (doctor(x) & (treats(x,p) | emergency(p))) | (parent(x,p) & under16(p)))
 qwen2.5:1.5b   [unreadable] all x (mayaccess(x,health) -> (x = p | doctor(p,x) | emergency(p) | (under16(p) & parent(p,x))))
 ministral-3:3b [unreadable] all x all r (health(r) & about(r, p) & (p != x & -doctor(x) & -treats(x, p) & -emergency(p) & -parent(x, p) & -under16(p)) -> -mayaccess(x, r)) | exists p (health(r) & about(r, p) & (doctor(x) & (treats(x, p) | emergency(p)) | (parent(x, p) & under16(p))) -> mayaccess(x, r)))
 qwen2.5:7b     [stronger] all x all r (-health(r) | (-mayaccess(x,r) & ((about(r,x) & -health(r)) -> mayaccess(x,r)) & ((exists d (doctor(d) & (treats(d,x) | emergency(x))) & -health(r)) -> mayaccess(x,r)) & ((parent(x,p) & under16(p) & -health(r)) -> mayaccess(x,r))))
@@ -164,7 +164,7 @@ qwen2.5:7b     [stronger] all x all r (-health(r) | (-mayaccess(x,r) & ((about(r
 **R6** A marketing employee may access a person's contact details if that person has consented to marketing and has not withdrawn that consent.
 
 ```
-hand-written  all x all r all p (marketing(x) & contact(r) & about(r,p) & consented(p) & -withdrawn(p) -> mayaccess(x,r))
+reference      all x all r all p (marketing(x) & contact(r) & about(r,p) & consented(p) & -withdrawn(p) -> mayaccess(x,r))
 qwen2.5:1.5b   [unreadable] all x (marketing(x) -> (consented(x) -> (exists p (hasconsent(x,p) & -(withdrawn(p)) -> contact(x,p))))) & pseudonymised(x)
 ministral-3:3b [unreadable] all x all r (marketing(x) & contact(r) & exists p (about(r,p) -> (consented(p) & !withdrawn(p))) -> mayaccess(x,r))
 qwen2.5:7b     [different] all x all r (marketing(x) -> (consented(x) & -withdrawn(x) -> mayaccess(x,r) & contact(r)))
@@ -173,7 +173,7 @@ qwen2.5:7b     [different] all x all r (marketing(x) -> (consented(x) & -withdra
 **R7** A marketing employee may access another person's contact details only if that person has consented to marketing.
 
 ```
-hand-written  all x all r all p (marketing(x) & contact(r) & about(r,p) & x != p & mayaccess(x,r) -> consented(p))
+reference      all x all r all p (marketing(x) & contact(r) & about(r,p) & x != p & mayaccess(x,r) -> consented(p))
 qwen2.5:1.5b   [different] all x all y (marketing(x) & contact(y) & consented(y) -> mayaccess(x,y))
 ministral-3:3b [different] all x all y (marketing(x) & contact(y) & exists z (about(y,z) & -consented(z) & -withdrawn(z)) -> -mayaccess(x,y))
 qwen2.5:7b     [different] all x all y (marketing(x) & contact(y) & -pseudonymised(y) -> mayaccess(x,y) & consented(y))
@@ -182,7 +182,7 @@ qwen2.5:7b     [different] all x all y (marketing(x) & contact(y) & -pseudonymis
 **R8** No marketing employee may access the contact details of another person who has withdrawn their consent.
 
 ```
-hand-written  all x all r all p (marketing(x) & contact(r) & about(r,p) & x != p & withdrawn(p) -> -mayaccess(x,r))
+reference      all x all r all p (marketing(x) & contact(r) & about(r,p) & x != p & withdrawn(p) -> -mayaccess(x,r))
 qwen2.5:1.5b   [unreadable] all x (marketing(x) -> -exists y (haslocker(x,y) & withdrawn(y)))
 ministral-3:3b [different] all x all y (marketing(x) & withdrawn(y) & contact(r) & about(r,y) -> -mayaccess(x,r))
 qwen2.5:7b     [different] all x all y (-marketing(x) | (-withdrawn(y) | mayaccess(x,y))) & (contact(y) -> mayaccess(x,y))
@@ -191,7 +191,7 @@ qwen2.5:7b     [different] all x all y (-marketing(x) | (-withdrawn(y) | mayacce
 **R9** A researcher may access a research file about another person only if the file is pseudonymised or that person has given explicit consent.
 
 ```
-hand-written  all x all r all p (researcher(x) & research(r) & about(r,p) & x != p & mayaccess(x,r) -> pseudonymised(r) | explicitconsent(p))
+reference      all x all r all p (researcher(x) & research(r) & about(r,p) & x != p & mayaccess(x,r) -> pseudonymised(r) | explicitconsent(p))
 qwen2.5:1.5b   [different] all x all r (researcher(x) & research(r) & about(r,y) & pseudonymised(r) | exists p (under16(p) & consent(p,x) & research(r) & about(r,p) & explicitconsent(p) -> mayaccess(x,r)))
 ministral-3:3b [different] all x all r (researcher(x) & research(r) & exists p (about(r,p) & (pseudonymised(r) | explicitconsent(p))))
 qwen2.5:7b     [stronger] all x all r (researcher(x) -> (research(r) & about(r,y) -> (pseudonymised(r) | explicitconsent(y))))
@@ -200,7 +200,7 @@ qwen2.5:7b     [stronger] all x all r (researcher(x) -> (research(r) & about(r,y
 **R10** A researcher whose project has ethics approval may access any pseudonymised research file.
 
 ```
-hand-written  all x all r (researcher(x) & approved(x) & research(r) & pseudonymised(r) -> mayaccess(x,r))
+reference      all x all r (researcher(x) & approved(x) & research(r) & pseudonymised(r) -> mayaccess(x,r))
 qwen2.5:1.5b   [unreadable] all x (researcher(x) -> (approved(x) -> (mayaccess(x, pseudonymised(r)))))
 ministral-3:3b [weaker] all x (researcher(x) & approved(x) -> exists r (pseudonymised(r) & research(r) -> mayaccess(x,r)))
 qwen2.5:7b     [stronger] all x all r (researcher(x) & approved(x) & pseudonymised(r) -> mayaccess(x,r))

@@ -13,8 +13,8 @@ scenario (English) --hand / LLM--> facts in FOL   /                 compared wit
 
 | File | Content |
 |---|---|
-| `policy.json` | 10 rules: English text, hand-written formula, GDPR article that inspired it, the 17 predicates |
-| `scenarios.json` | 20 scenarios: English text, hand-written facts, gold label (8 allowed, 8 denied, 4 undetermined) |
+| `policy.json` | 10 rules: English text, reference formula (drafted by the AI assistant), GDPR article that inspired it, the 17 predicates |
+| `scenarios.json` | 20 scenarios: English text, reference facts (drafted by the AI assistant), gold label (8 allowed, 8 denied, 4 undetermined) |
 | `prompts/` | the three prompts (rules, facts, direct answer) |
 | `run.py` | the pipeline and the error analysis |
 | `annotate.py`, `annotation/` | blind labelling of the scenarios by the group |
@@ -43,8 +43,8 @@ On another machine: install Ollama, then `ollama pull` the three models.
 | Condition | Rules | Facts | A mistake comes from |
 |---|---|---|---|
 | direct | (model reads the English) | | the model's own reasoning |
-| facts | hand-written | LLM | translating the scenario |
-| rules | LLM | hand-written | translating the policy |
+| facts | reference | LLM | translating the scenario |
+| rules | LLM | reference | translating the policy |
 | full | LLM | LLM | either |
 
 ## Choices to state in the report
@@ -57,7 +57,7 @@ On another machine: install Ollama, then `ollama pull` the three models.
 - **Repairs.** The Lecture 2 notation repair, `not(p(a))`, and letter case. A rule Prover9 cannot read
   is sent back to the model at most twice. Anything still unreadable is dropped and counted.
 - **No decision from the translator.** `mayaccess` facts written by the model are removed and counted.
-- **Rule comparison.** Each LLM rule is compared with the hand-written one by proving both implications:
+- **Rule comparison.** Each LLM rule is compared with the reference one by proving both implications:
   equivalent, stronger, weaker, different, unreadable.
 - Temperature 0, seed 1. The prompts were not tuned on the results.
 
@@ -69,7 +69,14 @@ simplification, not a legal encoding of the GDPR.
 
 ## To do before using the numbers
 
-The gold formulas and labels were **drafted with an AI assistant**. Each member should fill a copy of
+**What "reference" means.** The reference formulas in `policy.json`, the reference facts and the gold
+labels in `scenarios.json` were **all written by an AI assistant (Claude), not by the group**. They
+are the baseline the LLM translations are compared with. Until members have written or checked them
+themselves, the report must not call them hand-written or manually annotated, and the comparison is
+"small LLM vs a larger AI assistant", not "LLM vs human".
+
+To make them human work: each member writes the ten formulas alone from the English text (without
+opening `policy.json`), the group reconciles them with the reference, and each member fills a copy of
 `annotation/sheet.csv` alone (guide in `annotation/guide.md`), then:
 
 ```powershell

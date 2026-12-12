@@ -1,13 +1,13 @@
-"""run.py -- privacy rules in first-order logic: hand-written vs LLM translation, checked by Prover9.
+"""run.py -- privacy rules in first-order logic: reference vs LLM translation, checked by Prover9.
 
-    python run.py --check-gold                      hand-written rules + hand-written facts (no LLM)
+    python run.py --check-gold                      reference rules + reference facts (no LLM)
     python run.py --models qwen2.5:1.5b ...         run the LLM conditions for these models
     python run.py --summary                         rebuild results/summary.md from the saved runs
 
 Four conditions per model:
     direct   the model reads the English policy and scenario and answers itself (no solver)
-    facts    hand-written rules + LLM facts      -> errors come from the scenario translation
-    rules    LLM rules + hand-written facts      -> errors come from the rule translation
+    facts    reference rules + LLM facts      -> errors come from the scenario translation
+    rules    LLM rules + reference facts      -> errors come from the rule translation
     full     LLM rules + LLM facts               -> the fully automatic pipeline
 
 Uses p9.py and nl2p9.py of Lecture 2. Python standard library and pyprover9 only.
@@ -137,7 +137,7 @@ def compare_rule(llm, gold):
     if forward and backward:
         return "equivalent"
     if forward:
-        return "stronger"                           # says more than the hand-written rule
+        return "stronger"                           # says more than the reference rule
     if backward:
         return "weaker"                             # says less
     return "different" if forward is False and backward is False else "unproven"
@@ -313,13 +313,13 @@ def summary():
     out.append(table(["model", "condition"] + kinds,
                      [[r["model"], c] + [sum(kind_of_outcome(s[c], s["gold"]) == k for s in r["scenarios"]) for k in kinds]
                       for r in runs for c in CONDITIONS]))
-    out += ["", "## Rule translations compared with the hand-written rules (checked by Prover9)", ""]
+    out += ["", "## Rule translations compared with the reference rules (checked by Prover9)", ""]
     out.append(table(["rule", "construct"] + models,
                      [[g["id"], g["construct"]] + [next(x["status"] for x in r["rules"] if x["id"] == g["id"]) for r in runs]
                       for g in POLICY["rules"]]))
     out += ["", table(["rule translation measure (of 10 rules)"] + models, [
         ["readable by Prover9"] + [sum(x["status"] != "unreadable" for x in r["rules"]) for r in runs],
-        ["logically equivalent to the hand-written rule"] + [sum(x["status"] == "equivalent" for x in r["rules"]) for r in runs],
+        ["logically equivalent to the reference rule"] + [sum(x["status"] == "equivalent" for x in r["rules"]) for r in runs],
         ["readable only after Prover9's error message was sent back"] +
         [sum(x["repairs"] > 0 and x["status"] != "unreadable" for x in r["rules"]) for r in runs],
         ["unquantified variable that Prover9 reads as a constant"] + [sum(bool(x["free_constants"]) for x in r["rules"]) for r in runs],
@@ -328,7 +328,7 @@ def summary():
     out += ["", "## Scenario facts", ""]
     count = lambda r, key: sum(len(s["fact_errors"][key]) for s in r["scenarios"])
     out.append(table(["measure"] + models, [
-        ["scenarios with exactly the hand-written facts"] +
+        ["scenarios with exactly the reference facts"] +
         [sum(not s["fact_errors"]["missing"] and not s["fact_errors"]["extra"] for s in r["scenarios"]) for r in runs],
         ["facts missing"] + [count(r, "missing") for r in runs],
         ["facts added"] + [count(r, "extra") for r in runs],
@@ -338,8 +338,8 @@ def summary():
         ["access decision written as a fact (removed)"] + [sum(len(s["leaked_decision"]) for s in r["scenarios"]) for r in runs],
     ]))
     out += ["", "## Right decision although the translation is flawed", "",
-            "A scenario counts as flawed if its facts differ from the hand-written ones, or if one of the rules "
-            "listed for it in `scenarios.json` is not equivalent to the hand-written rule.", ""]
+            "A scenario counts as flawed if its facts differ from the reference ones, or if one of the rules "
+            "listed for it in `scenarios.json` is not equivalent to the reference rule.", ""]
     rows = []
     for r in runs:
         status = {x["id"]: x["status"] for x in r["rules"]}
@@ -367,7 +367,7 @@ def summary():
     out.append(table(["model", "calls", "seconds"], [[r["model"], r["calls"], r["seconds"]] for r in runs]))
     out += ["", "## The LLM rules, for the error analysis", ""]
     for g in POLICY["rules"]:
-        out += [f"**{g['id']}** {g['text']}", "", "```", f"hand-written  {g['fol']}"]
+        out += [f"**{g['id']}** {g['text']}", "", "```", f"reference      {g['fol']}"]
         out += [f"{r['model']:14} [{x['status']}] {x['formula']}" for r in runs for x in r["rules"] if x["id"] == g["id"]]
         out += ["```", ""]
     path = os.path.join(RESULTS, "summary.md")
@@ -382,7 +382,7 @@ def check_gold():
         got = decide(GOLD_RULES, s["facts"], s)
         wrong += got != s["gold"]
         print(f"{s['id']}  gold={s['gold']:12} prover={got:12} {'' if got == s['gold'] else '<-- differs'}")
-    print(f"\nhand-written rules + facts agree with the gold label on {len(SCENARIOS) - wrong}/{len(SCENARIOS)}")
+    print(f"\nreference rules + facts agree with the gold label on {len(SCENARIOS) - wrong}/{len(SCENARIOS)}")
     return wrong
 
 
