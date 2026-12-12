@@ -46,6 +46,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CACHE = os.environ.get("NL2P9_CACHE", os.path.join(HERE, "cache"))
 OLLAMA = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
 DEFAULT_MODEL = os.environ.get("OLLAMA_MODEL", "ministral-3:3b")
+HOSTED = os.environ.get("HF_BASE_URL", "https://router.huggingface.co/v1").rstrip("/")
+HOSTED_PREFIX = "hf:"     # a model name starting with hf: is sent to Hugging Face, any other to Ollama
 VOTE_TEMPERATURE = 0.8
 MAX_TOKENS = 600          # the longest answer, in tokens: a model sometimes repeats itself without end
 LABELS = ("True", "False", "Uncertain")
@@ -63,8 +65,13 @@ class Model:
         self.seconds = 0.0        # time spent by the model (cached answers count their first time)
 
     def chat(self, messages, temperature=0.0, seed=1):
-        request = {"model": self.name, "messages": messages,
-                   "options": {"temperature": temperature, "seed": seed, "num_predict": MAX_TOKENS}}
+        hosted = self.name.startswith(HOSTED_PREFIX)
+        if hosted:      # a model run by Hugging Face Inference Providers: hf:Qwen/Qwen2.5-72B-Instruct
+            request = {"model": self.name[len(HOSTED_PREFIX):], "messages": messages,
+                       "temperature": temperature, "seed": seed, "max_tokens": MAX_TOKENS}
+        else:
+            request = {"model": self.name, "messages": messages,
+                       "options": {"temperature": temperature, "seed": seed, "num_predict": MAX_TOKENS}}
         key = hashlib.sha1(json.dumps(request, sort_keys=True).encode("utf-8")).hexdigest()[:16]
         path = os.path.join(self.cache_dir, key + ".json")
         if os.path.exists(path):
@@ -75,25 +82,68 @@ class Model:
             return saved["answer"]
         if os.environ.get("NL2P9_CACHE_ONLY"):          # replay a recorded run, never ask the model
             sys.exit(f"NL2P9_CACHE_ONLY is set and this request is not in {self.cache_dir}")
-        body = dict(request, stream=False)
         start = time.perf_counter()
+        usage = None
+        if hosted:
+            answer, usage = self._ask_hosted(request)
+        else:
+            answer = self._ask_ollama(request)
+        seconds = time.perf_counter() - start
+        self.calls += 1
+        self.seconds += seconds
+        os.makedirs(self.cache_dir, exist_ok=True)
+        saved = dict(request, answer=answer, seconds=round(seconds, 3))
+        if usage:
+            saved["usage"] = usage          # tokens billed by the provider, to estimate the cost
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(saved, f, ensure_ascii=False, indent=1)
+        return answer
+
+    def _ask_ollama(self, request):
+        body = dict(request, stream=False)
         try:
             with urllib.request.urlopen(urllib.request.Request(
                     OLLAMA + "/api/chat", data=json.dumps(body).encode("utf-8"),
                     headers={"Content-Type": "application/json"}), timeout=600) as response:
-                answer = json.load(response)["message"]["content"]
+                return json.load(response)["message"]["content"]
         except urllib.error.HTTPError as error:
             sys.exit(f"Ollama error {error.code}: {error.read().decode('utf-8', 'replace')}\n"
                      f"Is the model downloaded? Run: ollama pull {self.name}")
         except urllib.error.URLError:
             sys.exit("Cannot reach Ollama. Start the Ollama application, or run: ollama serve")
-        seconds = time.perf_counter() - start
-        self.calls += 1
-        self.seconds += seconds
-        os.makedirs(self.cache_dir, exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(dict(request, answer=answer, seconds=round(seconds, 3)), f, ensure_ascii=False, indent=1)
-        return answer
+
+    def _ask_hosted(self, request):
+        """One chat completion from Hugging Face Inference Providers (OpenAI-compatible API).
+        The access token comes from the environment only: it is never written to a file or to the cache."""
+        token = os.environ.get("HF_TOKEN") or os.environ.get("HUGGING_FACE_HUB_TOKEN")
+        if not token:
+            sys.exit("Set the environment variable HF_TOKEN to a Hugging Face access token "
+                     "(huggingface.co/settings/tokens, permission: make calls to Inference Providers).")
+        data = json.dumps(dict(request, stream=False)).encode("utf-8")
+        hints = {400: "the model is not served for chat, or the name is wrong",
+                 401: "the token is wrong, or it may not call Inference Providers",
+                 402: "the monthly credits are used up",
+                 403: "the model is gated: accept its licence on its Hugging Face page",
+                 404: "no provider serves this model"}
+        for attempt in range(5):
+            req = urllib.request.Request(HOSTED + "/chat/completions", data=data, headers={
+                "Content-Type": "application/json", "Authorization": "Bearer " + token,
+                "User-Agent": "nl2p9-course-project"})
+            try:
+                with urllib.request.urlopen(req, timeout=300) as response:
+                    reply = json.load(response)
+                return reply["choices"][0]["message"].get("content") or "", reply.get("usage")
+            except urllib.error.HTTPError as error:
+                detail = error.read().decode("utf-8", "replace")[:400]
+                if error.code in (429, 500, 502, 503, 504) and attempt < 4:
+                    time.sleep(5 * 2 ** attempt)          # busy or rate-limited: wait and try again
+                    continue
+                sys.exit(f"Hugging Face error {error.code} ({hints.get(error.code, 'see the message')}): {detail}")
+            except (urllib.error.URLError, TimeoutError) as error:
+                if attempt < 4:
+                    time.sleep(5 * 2 ** attempt)
+                    continue
+                sys.exit(f"Cannot reach Hugging Face: {error}")
 
 
 def read_text(path):

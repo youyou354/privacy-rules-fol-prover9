@@ -20,7 +20,8 @@ scenario (English) --hand / LLM--> facts in FOL   /                 compared wit
 | `annotate.py`, `annotation/` | blind labelling of the scenarios by the group |
 | `results/summary.md` | all tables; `results/<model>/results.json` has every formula |
 | `cache/` | every answer of every model (delete to ask again) |
-| `p9.py`, `nl2p9.py` | the course's Lecture 2 helpers, unchanged |
+| `p9.py`, `nl2p9.py` | the course's Lecture 2 helpers; `p9.py` is unchanged, `nl2p9.py` has one addition: models named `hf:...` are sent to Hugging Face (see below) |
+| `colab/` | `run_on_colab.ipynb`: runs bigger models on a Colab GPU, gets the project from GitHub and sends the new results back to a branch |
 
 ## Run
 
@@ -37,6 +38,31 @@ python run.py --models qwen2.5:1.5b ministral-3:3b qwen2.5:7b
 ```
 
 On another machine: install Ollama, then `ollama pull` the three models.
+
+## Bigger models
+
+* **Colab GPU** (T4, 16 GB: up to about 14B): open `colab/run_on_colab.ipynb` in Colab (File, Open notebook,
+  GitHub tab) and run the cells. It clones this repository with a read-write **deploy key** of this one
+  repository (Colab secret `GH_DEPLOY_KEY`, the private key in base64; revoke it in the repository's Settings,
+  Deploy keys, when the runs are done) and pushes the new answers and `results.json` files to a branch
+  `colab-results-DATE`, never to `main`. Then here: `git fetch`, `git merge origin/colab-results-DATE`,
+  `python run.py --summary`. Answers already in `cache/` are not asked again.
+* **Hugging Face** (hosted, for 70B and above): a model name starting with `hf:` goes to Hugging Face
+  Inference Providers instead of Ollama. Make a token (huggingface.co/settings/tokens, permission: make calls
+  to Inference Providers), keep it in the environment, never in a file:
+
+  ```powershell
+  $env:HF_TOKEN = "hf_..."
+  python run.py --models hf:Qwen/Qwen2.5-72B-Instruct hf:meta-llama/Llama-3.3-70B-Instruct
+  ```
+
+  The cache keeps the tokens used per request (`usage`), to see what a run cost. On 2026-12-12 the group
+  account got error 402 ("purchase pre-paid credits, or subscribe to PRO"): hosted runs need credit first,
+  so the Hugging Face cell of the notebook is off by default (`RUN_HF = False`). On 2026-12-12 these had a live provider: Qwen2.5-72B,
+  Qwen3 32B and 235B, Llama-3.3-70B, Llama-3.1-8B. Mistral 7B, Mistral Small and Qwen2.5-32B had none.
+  Qwen3 models usually think before answering, which the 600-token limit would probably cut: not used.
+* Results from different hardware (CPU laptop, Colab GPU, a provider) are not exactly reproducible against
+  each other, even at temperature 0. Say which machine ran which model.
 
 ## The four conditions
 
