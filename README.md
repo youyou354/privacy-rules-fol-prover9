@@ -54,11 +54,16 @@ On another machine: install Ollama, then `ollama pull` the three models.
   python run.py --models hf:Qwen/Qwen2.5-72B-Instruct hf:meta-llama/Llama-3.3-70B-Instruct
   ```
 
-  The cache keeps the tokens used per request (`usage`), to see what a run cost. On 2026-12-12 the group
-  account got error 402 ("purchase pre-paid credits, or subscribe to PRO"): hosted runs need credit first,
-  so the Hugging Face cell of the notebook is off by default (`RUN_HF = False`). On 2026-12-12 these had a live provider: Qwen2.5-72B,
+  The cache keeps the tokens used per request (`usage`), to see what a run cost. Hugging Face needs
+  pre-paid credit (without it: error 402). On 2026-12-12 these had a live provider: Qwen2.5-72B,
   Qwen3 32B and 235B, Llama-3.3-70B, Llama-3.1-8B. Mistral 7B, Mistral Small and Qwen2.5-32B had none.
-  Qwen3 models usually think before answering, which the 600-token limit would probably cut: not used.
+
+  **Recorded run (2026-12-12): Qwen3-32B and Qwen2.5-72B-Instruct**, both served by DeepInfra, about
+  52 requests per model, about $0.01 in total. Qwen2.5-32B has no provider, so the 32B model is Qwen3-32B.
+  Qwen3 writes a hidden "thinking" text before answering and the provider ignored the option that
+  switches it off, so for this run Qwen's own switch `/no_think` was added at the end of the system
+  message. That line is in the cached requests but not in `run.py`: rerunning Qwen3 with the current
+  code asks Hugging Face again (and it will think). Qwen2.5-72B replays from the cache.
 * Results from different hardware (CPU laptop, Colab GPU, a provider) are not exactly reproducible against
   each other, even at temperature 0. Say which machine ran which model.
 
@@ -70,6 +75,32 @@ On another machine: install Ollama, then `ollama pull` the three models.
 | facts | reference | LLM | translating the scenario |
 | rules | LLM | reference | translating the policy |
 | full | LLM | LLM | either |
+
+## Results (temperature 0, seed 1, one run per model)
+
+| correct decisions (of 20) | qwen2.5:1.5b | ministral-3:3b | qwen2.5:3b | qwen2.5:7b | mistral:7b | llama3.1:8b | mistral-nemo:12b | qwen2.5:14b | Qwen3-32B | Qwen2.5-72B |
+|---|---|---|---|---|---|---|---|---|---|---|
+| direct | 13 | 12 | 12 | 15 | 14 | 14 | 15 | 17 | 17 | 18 |
+| facts | 6 | 9 | 7 | 7 | 11 | 13 | 6 | 13 | 15 | 16 |
+| rules | 4 | 6 | 6 | 8 | 4 | 8 | 7 | 13 | 11 | 15 |
+| full | 4 | 4 | 5 | 5 | 6 | 7 | 4 | 8 | 10 | 15 |
+
+Machines: qwen2.5:1.5b, ministral-3:3b, qwen2.5:7b on a laptop CPU; qwen2.5:3b and 14b, mistral:7b,
+mistral-nemo:12b, llama3.1:8b on a Colab GPU; Qwen3-32B and Qwen2.5-72B on Hugging Face (DeepInfra).
+All other tables (kind of mistake, rule comparison, facts, scenario by scenario) are in
+`results/summary.md`.
+
+- Larger models translate much better: the full pipeline goes from 4-8/20 (1.5B-14B) to 10/20 (Qwen3-32B)
+  and 15/20 (Qwen2.5-72B).
+- Direct answering is still the most accurate, but it is where the large models grant access wrongly
+  (Qwen3-32B: S14, S16; Qwen2.5-72B: S14). Through Prover9 the two large models make no unsafe mistake
+  (rules and full conditions): their errors are over-cautious or DENIED/UNDETERMINED mix-ups.
+- S14 ("only if" is not "if") is answered ALLOWED instead of UNDETERMINED by all ten models in the
+  direct condition.
+- Prohibitions are hard at every size: R7, R8 and R9 ("only if", "no ... who") are never equivalent to
+  the reference rule, for any of the ten models. S13 is never right in the full pipeline.
+- A right decision is not a right translation: 10 of the 15 correct full-pipeline decisions of
+  Qwen2.5-72B come with a flawed rule or fact (e.g. S03 is ALLOWED through its R5, while its R3 is wrong).
 
 ## Choices to state in the report
 
@@ -88,7 +119,9 @@ On another machine: install Ollama, then `ollama pull` the three models.
 ## Limits
 
 20 scenarios and 10 rules written for this project, one prompt, one run per model. The models differ in
-family as well as size (only the two Qwen models differ in size alone). The policy is a teaching
+family as well as size (the qwen2.5 models from 1.5B to 72B differ in size alone; Qwen3-32B is a newer
+Qwen generation). The two hosted models run at a precision we do not control, and their prompts leave
+the machine (they contain only invented scenarios). The policy is a teaching
 simplification, not a legal encoding of the GDPR.
 
 ## To do before using the numbers
