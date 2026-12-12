@@ -42,11 +42,9 @@ On another machine: install Ollama, then `ollama pull` the three models.
 ## Bigger models
 
 * **Colab GPU** (T4, 16 GB: up to about 14B): open `colab/run_on_colab.ipynb` in Colab (File, Open notebook,
-  GitHub tab) and run the cells. It clones this repository with a read-write **deploy key** of this one
-  repository (Colab secret `GH_DEPLOY_KEY`, the private key in base64; revoke it in the repository's Settings,
-  Deploy keys, when the runs are done) and pushes the new answers and `results.json` files to a branch
-  `colab-results-DATE`, never to `main`. Then here: `git fetch`, `git merge origin/colab-results-DATE`,
-  `python run.py --summary`. Answers already in `cache/` are not asked again.
+  GitHub tab) and run the cells. It clones this repository over HTTPS, so the repository must be **public**
+  while it runs (set it back to private afterwards), and ends by downloading `results_from_colab.zip`: unzip it
+  into this folder, then `python run.py --summary`. Answers already in `cache/` are not asked again.
 * **Hugging Face** (hosted, for 70B and above): a model name starting with `hf:` goes to Hugging Face
   Inference Providers instead of Ollama. Make a token (huggingface.co/settings/tokens, permission: make calls
   to Inference Providers), keep it in the environment, never in a file:
