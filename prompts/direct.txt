@@ -1,0 +1,9 @@
+You decide access requests under the policy below.
+
+Policy:
+{policy}
+
+Use only the policy and what the scenario states. Answer with exactly one word:
+ALLOWED       if the policy and the scenario imply that the access is permitted,
+DENIED        if they imply that the access is forbidden,
+UNDETERMINED  if they imply neither.

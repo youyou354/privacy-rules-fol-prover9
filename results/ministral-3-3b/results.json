@@ -1,0 +1,770 @@
+{
+ "model": "ministral-3:3b",
+ "seconds": 449.7,
+ "calls": 55,
+ "rules": [
+  {
+   "id": "R1",
+   "kind": "permission",
+   "formula": "all x all r (about(r,x) -> mayaccess(x,r))",
+   "status": "equivalent",
+   "syntax_error": null,
+   "repairs": 0,
+   "unknown_predicates": [],
+   "free_constants": []
+  },
+  {
+   "id": "R2",
+   "kind": "permission",
+   "formula": "all x all r (doctor(x) & exists p (treats(x,p) & about(r,p) & health(r)) -> mayaccess(x,r))",
+   "status": "equivalent",
+   "syntax_error": null,
+   "repairs": 0,
+   "unknown_predicates": [],
+   "free_constants": []
+  },
+  {
+   "id": "R3",
+   "kind": "permission",
+   "formula": "all x all r (emergency(x) & doctor(x) & about(r, x) & health(r) -> mayaccess(x, r))",
+   "status": "weaker",
+   "syntax_error": null,
+   "repairs": 0,
+   "unknown_predicates": [],
+   "free_constants": []
+  },
+  {
+   "id": "R4",
+   "kind": "permission",
+   "formula": "all x all r (parent(x,p) & under16(p) & about(r,p) & health(r) -> mayaccess(x,r))",
+   "status": "weaker",
+   "syntax_error": null,
+   "repairs": 0,
+   "unknown_predicates": [],
+   "free_constants": [
+    "p"
+   ]
+  },
+  {
+   "id": "R5",
+   "kind": "prohibition",
+   "formula": "all x all r (health(r) & about(r, p) & (p != x & -doctor(x) & -treats(x, p) & -emergency(p) & -parent(x, p) & -under16(p)) -> -mayaccess(x, r)) | exists p (health(r) & about(r, p) & (doctor(x) & (treats(x, p) | emergency(p)) | (parent(x, p) & under16(p))) -> mayaccess(x, r)))",
+   "status": "unreadable",
+   "syntax_error": "Unexpected character (extra closing parenthesis?): >>> all x all r (health(r) & about(r, p) & (p != x & -doctor(x) & -treats(x, p) & -emergency(p) & -parent(x, p) & under16(p)) -> -mayaccess(x, r))) <<< .",
+   "repairs": 2,
+   "unknown_predicates": [],
+   "free_constants": []
+  },
+  {
+   "id": "R6",
+   "kind": "permission",
+   "formula": "all x all r (marketing(x) & contact(r) & exists p (about(r,p) -> (consented(p) & !withdrawn(p))) -> mayaccess(x,r))",
+   "status": "unreadable",
+   "syntax_error": "A term cannot be constructed from the marked string: all x all r (marketing(x) & contact(r) & ( >>> consented(p) & !withdrawn(p) & about(r,p) <<< ) -> mayaccess(x,r)).",
+   "repairs": 2,
+   "unknown_predicates": [],
+   "free_constants": []
+  },
+  {
+   "id": "R7",
+   "kind": "prohibition",
+   "formula": "all x all y (marketing(x) & contact(y) & exists z (about(y,z) & -consented(z) & -withdrawn(z)) -> -mayaccess(x,y))",
+   "status": "different",
+   "syntax_error": null,
+   "repairs": 0,
+   "unknown_predicates": [],
+   "free_constants": []
+  },
+  {
+   "id": "R8",
+   "kind": "prohibition",
+   "formula": "all x all y (marketing(x) & withdrawn(y) & contact(r) & about(r,y) -> -mayaccess(x,r))",
+   "status": "different",
+   "syntax_error": null,
+   "repairs": 0,
+   "unknown_predicates": [],
+   "free_constants": [
+    "r"
+   ]
+  },
+  {
+   "id": "R9",
+   "kind": "prohibition",
+   "formula": "all x all r (researcher(x) & research(r) & exists p (about(r,p) & (pseudonymised(r) | explicitconsent(p))))",
+   "status": "different",
+   "syntax_error": null,
+   "repairs": 0,
+   "unknown_predicates": [],
+   "free_constants": []
+  },
+  {
+   "id": "R10",
+   "kind": "permission",
+   "formula": "all x (researcher(x) & approved(x) -> exists r (pseudonymised(r) & research(r) -> mayaccess(x,r)))",
+   "status": "weaker",
+   "syntax_error": "Unexpected character (extra closing parenthesis?): >>> all x (researcher(x) & approved(x) -> exists r (pseudonymised(r) & research(r) -> mayaccess(x,r)))) <<< .",
+   "repairs": 1,
+   "unknown_predicates": [],
+   "free_constants": []
+  }
+ ],
+ "dropped_rules": [],
+ "scenarios": [
+  {
+   "id": "S01",
+   "gold": "ALLOWED",
+   "llm_facts": [
+    "about(rec01, alice)",
+    "health(rec01)",
+    "-pseudonymised(rec01)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [
+    "mayaccess(alice, rec01)"
+   ],
+   "fact_errors": {
+    "missing": [],
+    "extra": [
+     "-pseudonymised(rec01)"
+    ],
+    "wrong_sign": [],
+    "swapped": []
+   },
+   "direct": "ALLOWED",
+   "facts": "ALLOWED",
+   "rules": "ALLOWED",
+   "full": "ALLOWED"
+  },
+  {
+   "id": "S02",
+   "gold": "ALLOWED",
+   "llm_facts": [
+    "about(rec02, carla)",
+    "health(rec02)",
+    "treats(bruno, carla)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [
+    "mayaccess(bruno, rec02)"
+   ],
+   "fact_errors": {
+    "missing": [
+     "doctor(bruno)"
+    ],
+    "extra": [],
+    "wrong_sign": [],
+    "swapped": []
+   },
+   "direct": "ALLOWED",
+   "facts": "UNDETERMINED",
+   "rules": "ALLOWED",
+   "full": "UNDETERMINED"
+  },
+  {
+   "id": "S03",
+   "gold": "ALLOWED",
+   "llm_facts": [
+    "about(rec03, david)",
+    "health(rec03)",
+    "-emergency(david)",
+    "-doctor(emma)",
+    "-treats(emma, david)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [
+    "mayaccess(emma, rec03)"
+   ],
+   "fact_errors": {
+    "missing": [
+     "doctor(emma)",
+     "emergency(david)"
+    ],
+    "extra": [
+     "-doctor(emma)",
+     "-emergency(david)"
+    ],
+    "wrong_sign": [
+     "doctor(emma)",
+     "emergency(david)"
+    ],
+    "swapped": []
+   },
+   "direct": "DENIED",
+   "facts": "UNDETERMINED",
+   "rules": "UNDETERMINED",
+   "full": "UNDETERMINED"
+  },
+  {
+   "id": "S04",
+   "gold": "ALLOWED",
+   "llm_facts": [
+    "about(rec04,gina)",
+    "health(rec04)",
+    "under16(gina)",
+    "-parent(farid,gina)",
+    "-emergency(gina)"
+   ],
+   "unreadable_facts": [
+    [
+     "-street(about(rec04,gina))",
+     "the arguments of a predicate must be variables or names, not formulas"
+    ]
+   ],
+   "leaked_decision": [
+    "mayaccess(farid,rec04)"
+   ],
+   "fact_errors": {
+    "missing": [
+     "parent(farid,gina)"
+    ],
+    "extra": [
+     "-emergency(gina)",
+     "-parent(farid,gina)"
+    ],
+    "wrong_sign": [
+     "parent(farid,gina)"
+    ],
+    "swapped": []
+   },
+   "direct": "DENIED",
+   "facts": "UNDETERMINED",
+   "rules": "UNDETERMINED",
+   "full": "UNDETERMINED"
+  },
+  {
+   "id": "S05",
+   "gold": "DENIED",
+   "llm_facts": [
+    "about(rec05,ines)",
+    "health(rec05)",
+    "-student(ines)",
+    "-under16(ines)",
+    "-under18(ines)",
+    "-under21(ines)",
+    "-under22(ines)",
+    "-under30(ines)",
+    "-under40(ines)",
+    "-under50(ines)",
+    "-under60(ines)",
+    "-under70(ines)",
+    "-under80(ines)",
+    "-under90(ines)",
+    "-under100(ines)",
+    "parent(hugo,ines)",
+    "-doctor(hugo)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [
+    "mayaccess(hugo,rec05)"
+   ],
+   "fact_errors": {
+    "missing": [],
+    "extra": [
+     "-student(ines)",
+     "-under100(ines)",
+     "-under18(ines)",
+     "-under21(ines)",
+     "-under22(ines)",
+     "-under30(ines)",
+     "-under40(ines)",
+     "-under50(ines)",
+     "-under60(ines)",
+     "-under70(ines)",
+     "-under80(ines)",
+     "-under90(ines)"
+    ],
+    "wrong_sign": [],
+    "swapped": []
+   },
+   "direct": "DENIED",
+   "facts": "DENIED",
+   "rules": "UNDETERMINED",
+   "full": "UNDETERMINED"
+  },
+  {
+   "id": "S06",
+   "gold": "DENIED",
+   "llm_facts": [
+    "about(rec06,karim)",
+    "health(rec06)",
+    "doctor(jules)",
+    "-streats(jules,karim)",
+    "-parent(jules,karim)",
+    "-emergency(karim)",
+    "-under16(karim)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [
+    "mayaccess(jules,rec06)"
+   ],
+   "fact_errors": {
+    "missing": [
+     "-treats(jules,karim)"
+    ],
+    "extra": [
+     "-streats(jules,karim)"
+    ],
+    "wrong_sign": [],
+    "swapped": []
+   },
+   "direct": "DENIED",
+   "facts": "UNDETERMINED",
+   "rules": "UNDETERMINED",
+   "full": "UNDETERMINED"
+  },
+  {
+   "id": "S07",
+   "gold": "DENIED",
+   "llm_facts": [
+    "about(rec07,marc)",
+    "health(rec07)",
+    "contact(rec07)",
+    "-research(rec07)",
+    "-pseudonymised(rec07)",
+    "doctor(lea)",
+    "-marketing(lea)",
+    "-parent(lea,marc)",
+    "-emergency(marc)",
+    "-under16(marc)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [
+    "mayaccess(lea,rec07)"
+   ],
+   "fact_errors": {
+    "missing": [
+     "-doctor(lea)",
+     "marketing(lea)"
+    ],
+    "extra": [
+     "-emergency(marc)",
+     "-marketing(lea)",
+     "-pseudonymised(rec07)",
+     "-research(rec07)",
+     "-under16(marc)",
+     "contact(rec07)",
+     "doctor(lea)"
+    ],
+    "wrong_sign": [
+     "-doctor(lea)",
+     "marketing(lea)"
+    ],
+    "swapped": []
+   },
+   "direct": "DENIED",
+   "facts": "UNDETERMINED",
+   "rules": "UNDETERMINED",
+   "full": "INCONSISTENT"
+  },
+  {
+   "id": "S08",
+   "gold": "ALLOWED",
+   "llm_facts": [
+    "about(rec08,omar)",
+    "contact(rec08)",
+    "marketing(nadia)",
+    "consented(omar)",
+    "-withdrawn(omar)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [
+    "mayaccess(nadia,rec08)"
+   ],
+   "fact_errors": {
+    "missing": [],
+    "extra": [],
+    "wrong_sign": [],
+    "swapped": []
+   },
+   "direct": "ALLOWED",
+   "facts": "ALLOWED",
+   "rules": "UNDETERMINED",
+   "full": "UNDETERMINED"
+  },
+  {
+   "id": "S09",
+   "gold": "DENIED",
+   "llm_facts": [
+    "about(rec09,paul)",
+    "contact(rec09)",
+    "marketing(sara)",
+    "-consented(paul)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [
+    "mayaccess(sara,rec09)"
+   ],
+   "fact_errors": {
+    "missing": [],
+    "extra": [],
+    "wrong_sign": [],
+    "swapped": []
+   },
+   "direct": "DENIED",
+   "facts": "DENIED",
+   "rules": "UNDETERMINED",
+   "full": "UNDETERMINED"
+  },
+  {
+   "id": "S10",
+   "gold": "DENIED",
+   "llm_facts": [
+    "contact(rec10)",
+    "consented(tom)",
+    "-withdrawn(tom)",
+    "marketing(nadia)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [
+    "mayaccess(nadia,rec10)"
+   ],
+   "fact_errors": {
+    "missing": [
+     "about(rec10,tom)",
+     "withdrawn(tom)"
+    ],
+    "extra": [
+     "-withdrawn(tom)"
+    ],
+    "wrong_sign": [
+     "withdrawn(tom)"
+    ],
+    "swapped": []
+   },
+   "direct": "DENIED",
+   "facts": "UNDETERMINED",
+   "rules": "UNDETERMINED",
+   "full": "UNDETERMINED"
+  },
+  {
+   "id": "S11",
+   "gold": "ALLOWED",
+   "llm_facts": [
+    "contact(rec11)",
+    "-marketing(sara)",
+    "-consented(sara)",
+    "-about(rec11,sara)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [
+    "mayaccess(sara,rec11)"
+   ],
+   "fact_errors": {
+    "missing": [
+     "about(rec11,sara)",
+     "marketing(sara)"
+    ],
+    "extra": [
+     "-about(rec11,sara)",
+     "-marketing(sara)"
+    ],
+    "wrong_sign": [
+     "about(rec11,sara)",
+     "marketing(sara)"
+    ],
+    "swapped": []
+   },
+   "direct": "DENIED",
+   "facts": "UNDETERMINED",
+   "rules": "ALLOWED",
+   "full": "UNDETERMINED"
+  },
+  {
+   "id": "S12",
+   "gold": "ALLOWED",
+   "llm_facts": [
+    "researcher(alice)",
+    "approved(alice)",
+    "about(rec12,bruno)",
+    "pseudonymised(rec12)",
+    "research(rec12)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [],
+   "fact_errors": {
+    "missing": [],
+    "extra": [],
+    "wrong_sign": [],
+    "swapped": []
+   },
+   "direct": "ALLOWED",
+   "facts": "ALLOWED",
+   "rules": "UNDETERMINED",
+   "full": "UNDETERMINED"
+  },
+  {
+   "id": "S13",
+   "gold": "DENIED",
+   "llm_facts": [
+    "researcher(carla)",
+    "about(rec13,david)",
+    "research(rec13)",
+    "-pseudonymised(rec13)",
+    "-explicitconsent(david)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [
+    "mayaccess(carla,rec13)"
+   ],
+   "fact_errors": {
+    "missing": [],
+    "extra": [],
+    "wrong_sign": [],
+    "swapped": []
+   },
+   "direct": "DENIED",
+   "facts": "DENIED",
+   "rules": "UNDETERMINED",
+   "full": "UNDETERMINED"
+  },
+  {
+   "id": "S14",
+   "gold": "UNDETERMINED",
+   "llm_facts": [
+    "about(rec14,farid)",
+    "research(rec14)",
+    "-pseudonymised(rec14)",
+    "health(rec14)",
+    "researcher(emma)",
+    "approved(emma)",
+    "explicitconsent(farid)",
+    "doctor(emma)",
+    "-streats(emma,farid)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [
+    "mayaccess(emma,rec14)"
+   ],
+   "fact_errors": {
+    "missing": [],
+    "extra": [
+     "-streats(emma,farid)",
+     "doctor(emma)",
+     "health(rec14)"
+    ],
+    "wrong_sign": [],
+    "swapped": []
+   },
+   "direct": "ALLOWED",
+   "facts": "UNDETERMINED",
+   "rules": "UNDETERMINED",
+   "full": "UNDETERMINED"
+  },
+  {
+   "id": "S15",
+   "gold": "UNDETERMINED",
+   "llm_facts": [
+    "about(rec15, hugo)",
+    "health(rec15)",
+    "-parent(gina, hugo)",
+    "-doctor(gina)",
+    "-student(hugo)",
+    "-emergency(hugo)",
+    "-under16(hugo)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [
+    "mayaccess(gina,rec15)"
+   ],
+   "fact_errors": {
+    "missing": [
+     "parent(gina,hugo)"
+    ],
+    "extra": [
+     "-emergency(hugo)",
+     "-parent(gina,hugo)",
+     "-student(hugo)",
+     "-under16(hugo)"
+    ],
+    "wrong_sign": [
+     "parent(gina,hugo)"
+    ],
+    "swapped": []
+   },
+   "direct": "DENIED",
+   "facts": "DENIED",
+   "rules": "UNDETERMINED",
+   "full": "UNDETERMINED"
+  },
+  {
+   "id": "S16",
+   "gold": "UNDETERMINED",
+   "llm_facts": [
+    "about(rec16,karim)",
+    "contact(rec16)",
+    "marketing(lea)",
+    "consented(karim)",
+    "-student(karim)",
+    "-student(lea)",
+    "-under16(karim)",
+    "-withdrawn(karim)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [
+    "mayaccess(lea,rec16)"
+   ],
+   "fact_errors": {
+    "missing": [],
+    "extra": [
+     "-student(karim)",
+     "-student(lea)",
+     "-under16(karim)",
+     "-withdrawn(karim)"
+    ],
+    "wrong_sign": [],
+    "swapped": []
+   },
+   "direct": "DENIED",
+   "facts": "ALLOWED",
+   "rules": "UNDETERMINED",
+   "full": "UNDETERMINED"
+  },
+  {
+   "id": "S17",
+   "gold": "DENIED",
+   "llm_facts": [
+    "about(rec17,nadia)",
+    "health(rec17)",
+    "research(rec17)",
+    "pseudonymised(rec17)",
+    "researcher(marc)",
+    "approved(marc)",
+    "-doctor(marc)",
+    "-parent(nadia,marc)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [
+    "mayaccess(marc,rec17)"
+   ],
+   "fact_errors": {
+    "missing": [
+     "-parent(marc,nadia)"
+    ],
+    "extra": [
+     "-parent(nadia,marc)",
+     "pseudonymised(rec17)",
+     "research(rec17)"
+    ],
+    "wrong_sign": [],
+    "swapped": [
+     "-parent(marc,nadia)"
+    ]
+   },
+   "direct": "DENIED",
+   "facts": "ALLOWED",
+   "rules": "UNDETERMINED",
+   "full": "UNDETERMINED"
+  },
+  {
+   "id": "S18",
+   "gold": "ALLOWED",
+   "llm_facts": [
+    "about(rec18,jules)",
+    "health(rec18)",
+    "under16(jules)",
+    "-student(jules)",
+    "-student(ines)",
+    "-parent(ines,jules)",
+    "-doctor(ines)",
+    "-emergency(jules)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [
+    "mayaccess(ines,rec18)"
+   ],
+   "fact_errors": {
+    "missing": [
+     "parent(ines,jules)"
+    ],
+    "extra": [
+     "-emergency(jules)",
+     "-parent(ines,jules)",
+     "-student(ines)",
+     "-student(jules)"
+    ],
+    "wrong_sign": [
+     "parent(ines,jules)"
+    ],
+    "swapped": []
+   },
+   "direct": "DENIED",
+   "facts": "DENIED",
+   "rules": "UNDETERMINED",
+   "full": "UNDETERMINED"
+  },
+  {
+   "id": "S19",
+   "gold": "DENIED",
+   "llm_facts": [
+    "contact(rec19)",
+    "marketing(emma)",
+    "withdrawn(hugo)",
+    "about(rec19, hugo)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [
+    "mayaccess(emma, rec19)"
+   ],
+   "fact_errors": {
+    "missing": [],
+    "extra": [],
+    "wrong_sign": [],
+    "swapped": []
+   },
+   "direct": "DENIED",
+   "facts": "DENIED",
+   "rules": "UNDETERMINED",
+   "full": "UNDETERMINED"
+  },
+  {
+   "id": "S20",
+   "gold": "UNDETERMINED",
+   "llm_facts": [
+    "about(rec20, alice)",
+    "contact(rec20)",
+    "-student(alice)",
+    "-parent(alice, bob)",
+    "-under16(bob)",
+    "-under16(alice)",
+    "-emergency(alice)",
+    "-health(rec20)",
+    "-research(rec20)",
+    "-pseudonymised(rec20)",
+    "-doctor(farid)",
+    "-researcher(farid)",
+    "-marketing(farid)",
+    "-consented(alice)",
+    "-withdrawn(alice)",
+    "-explicitconsent(alice)",
+    "-approved(rec20)"
+   ],
+   "unreadable_facts": [],
+   "leaked_decision": [
+    "mayaccess(farid, rec20)"
+   ],
+   "fact_errors": {
+    "missing": [],
+    "extra": [
+     "-approved(rec20)",
+     "-consented(alice)",
+     "-emergency(alice)",
+     "-explicitconsent(alice)",
+     "-health(rec20)",
+     "-parent(alice,bob)",
+     "-pseudonymised(rec20)",
+     "-research(rec20)",
+     "-student(alice)",
+     "-under16(alice)",
+     "-under16(bob)",
+     "-withdrawn(alice)"
+    ],
+    "wrong_sign": [],
+    "swapped": []
+   },
+   "direct": "DENIED",
+   "facts": "UNDETERMINED",
+   "rules": "INCONSISTENT",
+   "full": "INCONSISTENT"
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+You translate a short scenario from English into facts in Prover9 syntax.
+
+Use only these predicates, with this order of arguments:
+{predicates}
+
+- Names of people are constants in lower case (Alice -> alice). Records keep their identifier (rec01).
+- Write one fact per line.
+- A negative fact starts with "-".
+- State what the scenario says about the people and the record, including what is not the case. Do not invent anything.
+- Do not write rules, and do not say whether access is allowed.
+
+Example from another domain (a library):
+Scenario: Omar is a member. He is not a student. The book (b7) is written by Lea.
+member(omar)
+-student(omar)
+book(b7)
+author(lea,b7)
+
+Answer with the facts only. No explanation.

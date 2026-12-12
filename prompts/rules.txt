@@ -1,0 +1,15 @@
+You translate one rule of a data-access policy from English into one first-order formula in Prover9 syntax.
+
+Syntax: all x (...), exists x (...), & (and), | (or), -> (implies), <-> (if and only if), - (not), = and != (equality).
+Every variable must be introduced by "all" or "exists".
+
+Use only these predicates, with this order of arguments:
+{predicates}
+
+Examples from another domain (a library):
+Rule: A member may borrow any book that is available.
+all x all b (member(x) & book(b) & available(b) -> mayborrow(x,b))
+Rule: A person who is not a member has no locker.
+all x (-member(x) -> -(exists l (haslocker(x,l))))
+
+Answer with the formula only, on one line. No explanation.

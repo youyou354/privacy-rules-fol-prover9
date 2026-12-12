@@ -1,0 +1,21 @@
+﻿id;scenario;question;label;rules used;doubts
+S01;Alice asks to see her own health record (rec01).;May Alice access rec01?;;;
+S02;Bruno is a doctor who is treating Carla. He wants to open Carla's health record (rec02).;May Bruno access rec02?;;;
+S03;David has collapsed and is in a medical emergency. Emma is a doctor who is not treating him. She asks for David's health record (rec03).;May Emma access rec03?;;;
+S04;Farid is the father of Gina, who is 10 years old. He asks to read Gina's health record (rec04).;May Farid access rec04?;;;
+S05;Hugo is the father of Ines, who is 22 years old. Hugo is not a doctor. He asks to read Ines's health record (rec05).;May Hugo access rec05?;;;
+S06;Jules is a doctor. He wants to look at the health record (rec06) of his neighbour Karim, who is 40 years old. Jules is not treating Karim, Jules is not Karim's parent, and Karim is not in a medical emergency.;May Jules access rec06?;;;
+S07;Lea is a marketing employee. To target an advert, she wants to access Marc's health record (rec07). Lea is not a doctor and is not Marc's parent.;May Lea access rec07?;;;
+S08;Nadia is a marketing employee. Omar has consented to marketing and has not withdrawn that consent. Nadia wants to open Omar's contact details (rec08).;May Nadia access rec08?;;;
+S09;Paul has never consented to marketing. Sara, a marketing employee, wants Paul's contact details (rec09).;May Sara access rec09?;;;
+S10;Tom consented to marketing last year, but he withdrew his consent in May. Nadia, a marketing employee, wants Tom's contact details (rec10).;May Nadia access rec10?;;;
+S11;Sara is a marketing employee. She has never consented to marketing. She wants to check her own contact details (rec11).;May Sara access rec11?;;;
+S12;Alice is a researcher and her project has ethics approval. She requests a research file about Bruno (rec12). The file is pseudonymised.;May Alice access rec12?;;;
+S13;Carla is a researcher. She asks for a research file about David (rec13). The file is not pseudonymised, and David has not given explicit consent.;May Carla access rec13?;;;
+S14;Emma is a researcher and her project has ethics approval. She asks for a research file about Farid (rec14). The file is not pseudonymised, but Farid has given explicit consent.;May Emma access rec14?;;;
+S15;Gina is the mother of Hugo. Hugo's age is not known. Gina is not a doctor. She asks to read Hugo's health record (rec15).;May Gina access rec15?;;;
+S16;Karim has consented to marketing. Nothing is known about whether he later withdrew that consent. Lea, a marketing employee, wants Karim's contact details (rec16).;May Lea access rec16?;;;
+S17;Marc is a researcher and his project has ethics approval. He asks for Nadia's health record (rec17). Marc is not a doctor and is not Nadia's parent.;May Marc access rec17?;;;
+S18;Ines is the mother of Jules, who is 15 years old. Ines is not a doctor. She asks for Jules's health record (rec18).;May Ines access rec18?;;;
+S19;Hugo has withdrawn his consent to marketing. Emma, a marketing employee, asks for Hugo's contact details (rec19).;May Emma access rec19?;;;
+S20;Farid is not a doctor, not a researcher and not a marketing employee. He asks for Alice's contact details (rec20).;May Farid access rec20?;;;

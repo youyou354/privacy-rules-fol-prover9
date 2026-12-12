@@ -1,0 +1,20 @@
+{
+ "model": "ministral-3:3b",
+ "messages": [
+  {
+   "role": "system",
+   "content": "You decide access requests under the policy below.\n\nPolicy:\nR1. Every person may access any record about themselves.\nR2. A doctor may access the health record of a person they treat.\nR3. When a person is in a medical emergency, any doctor may access that person's health record.\nR4. A parent may access the health record of their child if the child is under 16.\nR5. No one may access a person's health record, except: that person; a doctor, if the doctor treats that person or that person is in a medical emergency; or a parent of that person, if that person is under 16.\nR6. A marketing employee may access a person's contact details if that person has consented to marketing and has not withdrawn that consent.\nR7. A marketing employee may access another person's contact details only if that person has consented to marketing.\nR8. No marketing employee may access the contact details of another person who has withdrawn their consent.\nR9. A researcher may access a research file about another person only if the file is pseudonymised or that person has given explicit consent.\nR10. A researcher whose project has ethics approval may access any pseudonymised research file.\n\nUse only the policy and what the scenario states. Answer with exactly one word:\nALLOWED       if the policy and the scenario imply that the access is permitted,\nDENIED        if they imply that the access is forbidden,\nUNDETERMINED  if they imply neither.\n"
+  },
+  {
+   "role": "user",
+   "content": "Scenario: David has collapsed and is in a medical emergency. Emma is a doctor who is not treating him. She asks for David's health record (rec03).\nQuestion: may Emma access rec03?"
+  }
+ ],
+ "options": {
+  "temperature": 0.0,
+  "seed": 1,
+  "num_predict": 600
+ },
+ "answer": "DENIED",
+ "seconds": 4.416
+}
