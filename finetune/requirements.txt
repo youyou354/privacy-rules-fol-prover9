@@ -1,0 +1,11 @@
+# Installed by RUN_ME.ps1 into finetune\.venv (you do not need to do this by hand).
+# The versions below are the ones the scripts were tested with, on CPU.
+#
+# torch comes from the PyTorch index, with CUDA built in (no CUDA toolkit to install):
+#   pip install torch --index-url https://download.pytorch.org/whl/cu128      (cu126 if cu128 is refused)
+transformers==5.23.0
+peft==0.22.0
+accelerate==1.16.0
+bitsandbytes
+pyprover9==0.0.32
+huggingface_hub

@@ -48,6 +48,7 @@ OLLAMA = os.environ.get("OLLAMA_HOST", "http://localhost:11434").rstrip("/")
 DEFAULT_MODEL = os.environ.get("OLLAMA_MODEL", "ministral-3:3b")
 HOSTED = os.environ.get("HF_BASE_URL", "https://router.huggingface.co/v1").rstrip("/")
 HOSTED_PREFIX = "hf:"     # a model name starting with hf: is sent to Hugging Face, any other to Ollama
+LOCAL_PREFIX = "local:"   # local:KEY runs on this computer's GPU (finetune/local_llm.py, KEY in finetune/models.json)
 VOTE_TEMPERATURE = 0.8
 MAX_TOKENS = 600          # the longest answer, in tokens: a model sometimes repeats itself without end
 LABELS = ("True", "False", "Uncertain")
@@ -86,6 +87,8 @@ class Model:
         usage = None
         if hosted:
             answer, usage = self._ask_hosted(request)
+        elif self.name.startswith(LOCAL_PREFIX):
+            answer = self._ask_local(request)
         else:
             answer = self._ask_ollama(request)
         seconds = time.perf_counter() - start
@@ -98,6 +101,14 @@ class Model:
         with open(path, "w", encoding="utf-8") as f:
             json.dump(saved, f, ensure_ascii=False, indent=1)
         return answer
+
+    def _ask_local(self, request):
+        """A Hugging Face model, possibly with a fine-tuned adapter, on this computer (needs torch, transformers, peft)."""
+        sys.path.insert(0, HERE)
+        from finetune import local_llm
+        options = request["options"]
+        return local_llm.generate(self.name[len(LOCAL_PREFIX):], request["messages"], options["temperature"],
+                                  options["seed"], options["num_predict"])
 
     def _ask_ollama(self, request):
         body = dict(request, stream=False)

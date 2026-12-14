@@ -1,0 +1,22 @@
+{
+  "qwen2.5-1.5b-base": {
+    "base": "Qwen/Qwen2.5-1.5B-Instruct",
+    "adapter": null
+  },
+  "qwen2.5-1.5b-ft": {
+    "base": "Qwen/Qwen2.5-1.5B-Instruct",
+    "adapter": "finetune/adapters/qwen2.5-1.5b-ft"
+  },
+  "qwen2.5-3b-base": {
+    "base": "Qwen/Qwen2.5-3B-Instruct",
+    "adapter": null
+  },
+  "qwen2.5-3b-ft": {
+    "base": "Qwen/Qwen2.5-3B-Instruct",
+    "adapter": "finetune/adapters/qwen2.5-3b-ft"
+  },
+  "smoke": {
+    "base": "Qwen/Qwen2.5-1.5B-Instruct",
+    "adapter": "finetune/adapters/smoke"
+  }
+}

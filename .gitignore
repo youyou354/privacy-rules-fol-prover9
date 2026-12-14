@@ -1,2 +1,6 @@
-﻿__pycache__/
+__pycache__/
 *.pyc
+
+finetune/.venv/
+finetune/adapters/
+finetune_results_*.zip

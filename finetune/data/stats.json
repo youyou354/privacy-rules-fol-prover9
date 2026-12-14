@@ -1,0 +1,36 @@
+{
+ "train": {
+  "facts": 800,
+  "rules": 400
+ },
+ "dev": {
+  "facts": 96,
+  "rules": 48
+ },
+ "rule_families_train": {
+  "class": 15,
+  "exception": 88,
+  "only_if": 125,
+  "permission": 133,
+  "prohibition": 21,
+  "self": 18
+ },
+ "rules_dropped_train": {
+  "unreadable": 0,
+  "same as a test rule": 49,
+  "duplicate": 533,
+  "family cap": 64
+ },
+ "rules_dropped_dev": {
+  "unreadable": 0,
+  "same as a test rule": 6,
+  "duplicate": 16,
+  "family cap": 6
+ },
+ "test_sentences_also_in_train": "2 of 53",
+ "shared_sentences": [
+  "She has never consented to marketing.",
+  "The file is pseudonymised."
+ ],
+ "seed": 7
+}
