@@ -1,0 +1,186 @@
+{
+ "model": "Qwen/Qwen2.5-1.5B-Instruct",
+ "args": {
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "out": "finetune\\adapters\\qwen2.5-1.5b-ft",
+  "data": "C:\\Users\\Asus\\github_projects\\fol\\finetune\\data",
+  "epochs": 2.0,
+  "lr": 0.0002,
+  "rank": 16,
+  "accum": 16,
+  "max_len": 1024,
+  "max_minutes": 75.0,
+  "dev_examples": 48,
+  "limit": null,
+  "seed": 1,
+  "cpu_test": false
+ },
+ "steps": [
+  {
+   "step": 5,
+   "loss": 0.7165,
+   "minutes": 1.54
+  },
+  {
+   "step": 10,
+   "loss": 0.3681,
+   "minutes": 3.14
+  },
+  {
+   "step": 15,
+   "loss": 0.1854,
+   "minutes": 4.71
+  },
+  {
+   "step": 20,
+   "loss": 0.1489,
+   "minutes": 6.21
+  },
+  {
+   "step": 25,
+   "loss": 0.0886,
+   "minutes": 8.02
+  },
+  {
+   "step": 30,
+   "loss": 0.0629,
+   "minutes": 25.5
+  },
+  {
+   "step": 35,
+   "loss": 0.0494,
+   "minutes": 27.09
+  },
+  {
+   "step": 40,
+   "loss": 0.0421,
+   "minutes": 28.71
+  },
+  {
+   "step": 45,
+   "loss": 0.0213,
+   "minutes": 30.35
+  },
+  {
+   "step": 50,
+   "loss": 0.0236,
+   "minutes": 31.85
+  },
+  {
+   "step": 55,
+   "loss": 0.0125,
+   "minutes": 33.32
+  },
+  {
+   "step": 60,
+   "loss": 0.0149,
+   "minutes": 34.9
+  },
+  {
+   "step": 65,
+   "loss": 0.0045,
+   "minutes": 36.48
+  },
+  {
+   "step": 70,
+   "loss": 0.0075,
+   "minutes": 38.07
+  },
+  {
+   "step": 75,
+   "loss": 0.0076,
+   "minutes": 39.67
+  },
+  {
+   "step": 80,
+   "loss": 0.0025,
+   "minutes": 41.62
+  },
+  {
+   "step": 85,
+   "loss": 0.0039,
+   "minutes": 43.54
+  },
+  {
+   "step": 90,
+   "loss": 0.0051,
+   "minutes": 45.26
+  },
+  {
+   "step": 95,
+   "loss": 0.0044,
+   "minutes": 46.88
+  },
+  {
+   "step": 100,
+   "loss": 0.0023,
+   "minutes": 48.51
+  },
+  {
+   "step": 105,
+   "loss": 0.0011,
+   "minutes": 55.03
+  },
+  {
+   "step": 110,
+   "loss": 0.0023,
+   "minutes": 56.61
+  },
+  {
+   "step": 115,
+   "loss": 0.0011,
+   "minutes": 58.19
+  },
+  {
+   "step": 120,
+   "loss": 0.0009,
+   "minutes": 59.79
+  },
+  {
+   "step": 125,
+   "loss": 0.0025,
+   "minutes": 61.4
+  },
+  {
+   "step": 130,
+   "loss": 0.0006,
+   "minutes": 62.99
+  },
+  {
+   "step": 135,
+   "loss": 0.0054,
+   "minutes": 64.58
+  },
+  {
+   "step": 140,
+   "loss": 0.0014,
+   "minutes": 66.16
+  },
+  {
+   "step": 145,
+   "loss": 0.0008,
+   "minutes": 67.79
+  },
+  {
+   "step": 150,
+   "loss": 0.0016,
+   "minutes": 69.45
+  }
+ ],
+ "dev": [
+  {
+   "step": 0,
+   "loss": 0.7701
+  },
+  {
+   "step": 75,
+   "loss": 0.028
+  },
+  {
+   "step": 150,
+   "loss": 0.0192
+  }
+ ],
+ "stopped_early": false,
+ "saved": "final, step 150"
+}

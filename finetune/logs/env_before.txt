@@ -87,6 +87,7 @@ packaging==26.3
 pandas==3.1.2
 pandocfilters==1.5.1
 parso==0.8.7
+peft==0.22.0
 platformdirs==4.14.9
 prometheus_client==0.26.0
 prompt_toolkit==3.0.53
@@ -98,6 +99,7 @@ pycparser==3.12
 pydantic==2.14.4
 pydantic_core==2.50.5
 Pygments==2.21.0
+pyprover9==0.0.32
 python-dateutil==4.0.0
 python-json-logger==4.2.0
 pytrec_eval-terrier==0.5.11
