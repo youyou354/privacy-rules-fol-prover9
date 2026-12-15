@@ -1,0 +1,20 @@
+[15:06:44] Step 1: GPU check
+[15:06:46] GPU: NVIDIA GeForce RTX 4050 Laptop GPU, 6141 MiB, 0 MiB, 572.83, [N/A]
+[15:06:47] Free disk space on this drive: 64.5 GB (about 20 GB are needed, 8 GB with -UseActivePython)
+[15:06:47] Step 2: using the active Python: C:\Users\Asus\anaconda3\python.exe (conda environment: base)
+[15:07:06] adding the missing packages: peft, pyprover9==0.0.32
+[15:07:46] STOP: PyTorch does not see the GPU (CPU-only build?). Send finetune\logs\install_log.txt.
+[15:10:58] Step 1: GPU check
+[15:10:59] GPU: NVIDIA GeForce RTX 4050 Laptop GPU, 6141 MiB, 0 MiB, 572.83, [N/A]
+[15:11:00] Free disk space on this drive: 68.5 GB (about 20 GB are needed, 8 GB with -UseActivePython)
+[15:11:00] Step 2: using the active Python: C:\Users\Asus\anaconda3\python.exe (conda environment: base)
+[15:11:05] all the packages are already there
+[15:11:14] STOP: PyTorch does not see the GPU (CPU-only build?). Send finetune\logs\install_log.txt.
+[15:13:58] Step 1: GPU check
+[15:13:59] GPU: NVIDIA GeForce RTX 4050 Laptop GPU, 6141 MiB, 0 MiB, 572.83, [N/A]
+[15:13:59] Free disk space on this drive: 67.8 GB (about 20 GB are needed, 8 GB with -UseActivePython)
+[15:13:59] Step 2: using the active Python: C:\Users\Asus\anaconda3\envs\selfrag\python.exe (conda environment: selfrag)
+[15:14:03] adding the missing packages: peft, pyprover9==0.0.32
+[15:14:28] PyTorch sees the GPU
+[15:14:28] SMOKE TEST: 10 training steps of the 1.5B model, then two answers from it. Send the logs afterwards.
+[15:20:10] Smoke test finished. Send finetune\logs\smoke_log.txt and run_log.txt (or git add finetune/logs, commit, push).
